@@ -223,6 +223,7 @@ class Converter
     {
         QString path;
         QString title;
+        QString engine;
         std::map<QString, QString> title_translations;
         bool playstyle_classic = false;
         QString char_block;
@@ -1568,8 +1569,13 @@ public:
         if(m_episode_info.title.isEmpty())
             m_episode_info.title = rel_path;
 
+        // set engine
+        m_episode_info.engine = head.meta.configPackId;
+        if(m_episode_info.engine.isEmpty())
+            m_episode_info.engine = "SMBX";
+
         // set playstyle
-        if(is_wldx)
+        if(is_wldx && (m_episode_info.engine == "TheXTech" || m_episode_info.engine == "SMBXT"))
             m_episode_info.playstyle_classic = false;
         else
             m_episode_info.playstyle_classic = true;
@@ -2289,7 +2295,7 @@ public:
         // contents
         meta.beginGroup("content");
 
-        meta.setValue("engine", "TheXTech");
+        meta.setValue("engine", m_episode_info.engine);
         meta.setValue("platform", platform_name());
         meta.setValue("type", "episode");
         meta.setValue("filename", m_episode_info.path);
@@ -2385,7 +2391,8 @@ public:
         // contents
         meta.beginGroup("content");
 
-        meta.setValue("engine", "TheXTech");
+        if(meta.value("engine", "").toString().isEmpty())
+            meta.setValue("engine", "TheXTech");
         meta.setValue("platform", platform_name());
         meta.setValue("type", "asset-pack");
         meta.setValue("pack-id", pack_id);
