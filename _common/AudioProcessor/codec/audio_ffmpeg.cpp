@@ -1400,9 +1400,11 @@ bool MDAudioFFMPEG::close()
 {
     if(p->encode_frame && p->ofmt_ctx && p->avio_out)
     {
+#ifdef MOONDUST_ENCODE_FFMPEG
         // Flush buffer if anything left
         proceed_encode_buffer();
         encode_frame(nullptr);
+#endif
 
         // Finalize the audio stream
         av_write_trailer(p->ofmt_ctx);
