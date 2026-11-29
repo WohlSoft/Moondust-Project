@@ -30,6 +30,9 @@ AssocFiles::AssocFiles(QWidget *parent) :
     formats << tentry{"ogg",  "OGG - OGG Vorbis, Lossy data compressed audio", tr("OGG Vorbis File", "File Type Name")};
     formats << tentry{"opus", "OPUS - OGG Opus, Lossy data compressed audio", tr("OPUS Audio File", "File Type Name")};
     formats << tentry{"flac", "FLAC - Free Lossless Audio Codec, Loss-less compressed", tr("FLAC Audio File", "File Type Name")};
+    formats << tentry{"qoa",  "QOA - Quite OK Audio Format", tr("Quite OK Audio Format", "File Type Name")};
+    formats << tentry{"xqoa", "XQOA - Extended Quite OK Audio Format with loop support", tr("Extended Quite OK Audio Format", "File Type Name")};
+
     formats << tentry{"mid",  "mid - Music Instrument Digital Interface, commands list", tr("MIDI File", "File Type Name")};
     formats << tentry{"midi", "midi - Music Instrument Digital Interface, commands list", tr("MIDI File", "File Type Name")};
     formats << tentry{"kar",  "kar - Music Instrument Digital Interface, commands list", tr("MIDI Karaoke File", "File Type Name")};
@@ -50,6 +53,7 @@ AssocFiles::AssocFiles(QWidget *parent) :
     formats << tentry{"nsfe", "NSFE - Nintendo NES/Famicom", tr("NES/Famicom Music File", "File Type Name")};
     formats << tentry{"sap",  "SAP - Atari (POKEY)", tr("Atari POKEY music", "File Type Name")};
     formats << tentry{"spc",  "SPC - Super NES/Famicom Music", tr("Super NES/Famicom Music", "File Type Name")};
+    formats << tentry{"sp2",  "SP2 - Packed Super NES/Famicom Music", tr("Packed Super NES/Famicom Music", "File Type Name")};
     formats << tentry{"vgm",  "VGM - Video Game Music", tr("Video Game Music", "File Type Name")};
     formats << tentry{"vgz",  "VGZ - Video Game Music (GZ Compressed)", tr("Video Game Music (GZ-compressed)", "File Type Name")};
     formats << tentry{"imf",  "IMF - Imago Orpheus/Id Music File", tr("Imago Orpheus/Id Music File", "File Type Name")};

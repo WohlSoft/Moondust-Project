@@ -44,6 +44,8 @@ MusicFileList::MusicFileList(QString searchDirectory, QString curFile, QWidget *
                                    << "*.ogg" << "*.flac" << "*.opus"
                                    // Uncompressed audio data
                                    << "*.wav" << "*.voc" << "*.aiff"
+                                   // Quite OK Audio Format
+                                   << "*.qoa" << "*.xqoa"
                                    // Some chiptunes can be used as SFX
                                    << "*.spc";
         setFilters(filters);
@@ -56,10 +58,14 @@ MusicFileList::MusicFileList(QString searchDirectory, QString curFile, QWidget *
                 << "*.mp3"
                 // OGG Vorbis, FLAC, amd Opus (LibOGG, LibVorbis, LibFLAC, libOpus)
                 << "*.ogg" << "*.flac" << "*.opus"
+                // Quite OK Audio Format
+                << "*.qoa" << "*.xqoa"
                 // Uncompressed audio data
                 << "*.wav" << "*.voc" << "*.aiff"
                 // MIDI
                 << "*.mid" << "*.midi" << "*.rmi" << "*.mus" << "*.kar" << "*.xmi" << "*.cmf"
+                // HMI Sound Operating System's MIDI files
+                << "*.hmp" << "*.hmq" << "*.hmi"
                 // Id Music File (OPL2 raw) / Imago Orpheus (Tracker music)
                 << "*.imf" << "*.wlf"
                 // Modules (Tracker music)
@@ -242,4 +248,3 @@ QString MusicFileList::currentFile()
     else
         return FileListBrowser::currentFile();
 }
-
