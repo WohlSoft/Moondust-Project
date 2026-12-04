@@ -53,6 +53,11 @@ int main(int argc, char** argv)
             false, "",
             "base assets path");
 
+        TCLAP::ValueArg<std::string> overlayDir("o", "overlay-dir",
+            "Path to overlay directory (includes _meta.ini, _screenshot.png, etc)",
+            false, "",
+            "/path/to/overlay/directory");
+
         TCLAP::SwitchArg switchAssetPack("a", "asset-pack", "Convert an asset pack (instead of an episode)", false);
 
         TCLAP::SwitchArg switchMain("m", "main", "Convert to mainline format (png)", false);
@@ -68,6 +73,7 @@ int main(int argc, char** argv)
         cmd.add(target_platform);
         cmd.add(&switchAssetPack);
         cmd.add(&baseAssetsPath);
+        cmd.add(&overlayDir);
         cmd.add(&switchLegacyArchives);
         cmd.add(&inputPath);
         cmd.add(&outputPath);
@@ -106,6 +112,7 @@ int main(int argc, char** argv)
         s.input_path = inputPath.getValue();
         s.destination = outputPath.getValue();
         s.base_assets_path = baseAssetsPath.getValue();
+        s.overlay_dir = overlayDir.getValue();
     }
     catch(TCLAP::ArgException &e)   // catch any exceptions
     {

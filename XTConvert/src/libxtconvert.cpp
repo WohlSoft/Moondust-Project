@@ -247,6 +247,7 @@ class Converter
     QTemporaryDir m_temp_assets_dir_owner;
 
     QDir m_input_dir;
+    QDir m_overlay_dir;
     QDir m_assets_dir;
 
     // A cache of processed files to don't process them twice at the final stage
@@ -2167,72 +2168,86 @@ public:
 
         // check count of files
         file_count = 0;
-        QDirIterator count_it(m_input_dir, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
-
-        while(count_it.hasNext())
+        for(int i = 0; i < 2; i++)
         {
-            file_count++;
-            count_it.next();
+            QDirIterator count_it((i == 0) ? m_input_dir : m_overlay_dir, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
+
+            while(count_it.hasNext())
+            {
+                file_count++;
+                count_it.next();
+            }
+
+            if(m_spec.overlay_dir.empty())
+                break;
         }
 
         // iterate over all directories
         files_done = 0;
 
-        QDirIterator it(m_input_dir, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
-
-        while(it.hasNext())
+        for(int i = 0; i < 2; i++)
         {
-            ++files_done;
+            const QDir& input_dir = (i == 0) ? m_input_dir : m_overlay_dir;
 
-            QString abs_path = it.next();
-            QString rel_path = m_input_dir.relativeFilePath(abs_path);
-            QString temp_path = m_temp_dir.filePath(rel_path);
+            QDirIterator it(input_dir, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
 
-            if(m_consumedFiles.contains(abs_path))
-                continue; // Don't process the already proceeded file path
-
-            if(m_spec.package_type == PackageType::AssetPack)
+            while(it.hasNext())
             {
-                if(rel_path.startsWith("screenshots") || rel_path.startsWith("logs")
-                    || rel_path.startsWith("settings") || rel_path.startsWith("gif-recordings")
-                    || rel_path.startsWith("gameplay-records"))
+                ++files_done;
+
+                QString abs_path = it.next();
+                QString rel_path = input_dir.relativeFilePath(abs_path);
+                QString temp_path = m_temp_dir.filePath(rel_path);
+
+                if(m_consumedFiles.contains(abs_path))
+                    continue; // Don't process the already proceeded file path
+
+                if(m_spec.package_type == PackageType::AssetPack)
                 {
-                    log_file(LogCategory::SkippedUnused, abs_path);
+                    if(rel_path.startsWith("screenshots") || rel_path.startsWith("logs")
+                        || rel_path.startsWith("settings") || rel_path.startsWith("gif-recordings")
+                        || rel_path.startsWith("gameplay-records"))
+                    {
+                        log_file(LogCategory::SkippedUnused, abs_path);
+                        continue;
+                    }
+                }
+
+                QString filename = it.fileName().toLower();
+
+                if(it.fileInfo().isDir())
+                {
+                    // qInfo() << "making" << temp_path;
+                    if(!m_temp_dir.exists(temp_path) && !m_temp_dir.mkdir(temp_path))
+                    {
+                        m_error = "Failed to create directory ";
+                        m_error += temp_path;
+                        return false;
+                    }
+
                     continue;
                 }
-            }
 
-            QString filename = it.fileName().toLower();
-
-            if(it.fileInfo().isDir())
-            {
-                // qInfo() << "making" << temp_path;
-                if(!m_temp_dir.exists(temp_path) && !m_temp_dir.mkdir(temp_path))
+                if(progress(STAGE_CONVERT, files_done, file_count, abs_path) < 0)
                 {
-                    m_error = "Failed to create directory ";
-                    m_error += temp_path;
+                    m_error = "Conversion canceled by user";
                     return false;
                 }
 
-                continue;
-            }
-
-            if(progress(STAGE_CONVERT, files_done, file_count, abs_path) < 0)
-            {
-                m_error = "Conversion canceled by user";
-                return false;
-            }
-
-            if(!convert_file(filename, abs_path, temp_path, rel_path))
-            {
-                if(m_error.isEmpty())
+                if(!convert_file(filename, abs_path, temp_path, rel_path))
                 {
-                    m_error = "Failed to convert file ";
-                    m_error += temp_path;
-                }
+                    if(m_error.isEmpty())
+                    {
+                        m_error = "Failed to convert file ";
+                        m_error += temp_path;
+                    }
 
-                return false;
+                    return false;
+                }
             }
+
+            if(m_spec.overlay_dir.empty())
+                break;
         }
 
         m_main_graphics_list.close();
@@ -2311,7 +2326,8 @@ public:
         // properties
         meta.beginGroup("properties");
 
-        meta.setValue("title", m_episode_info.title);
+        if(meta.value("title", "").toString().isEmpty())
+            meta.setValue("title", m_episode_info.title);
         meta.setValue("is-classic", m_episode_info.playstyle_classic);
         meta.setValue("char-block", m_episode_info.char_block);
 
@@ -2319,7 +2335,8 @@ public:
         {
             QString key = "title-";
             key += i.first;
-            meta.setValue(key, i.second);
+            if(meta.value(key, "").toString().isEmpty())
+                meta.setValue(key, i.second);
         }
 
         meta.endGroup();
@@ -2992,6 +3009,19 @@ cleanup:
             if(m_spec.package_type == PackageType::Episode && !find_episode_root(m_input_dir))
             {
                 m_error = "Invalid input provided (must contain exactly one .wld/.wldx file)";
+                return false;
+            }
+        }
+
+        {
+            QString overlay_dir = QString::fromStdString(m_spec.overlay_dir);
+            QFileInfo fi(overlay_dir);
+
+            if(fi.isDir())
+                m_overlay_dir.setPath(overlay_dir);
+            else if(!overlay_dir.isEmpty())
+            {
+                m_error = "Invalid overlay directory";
                 return false;
             }
         }

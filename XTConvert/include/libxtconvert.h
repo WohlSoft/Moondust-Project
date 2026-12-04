@@ -94,6 +94,7 @@ struct Spec
     void* callback_userdata = nullptr;
 
     std::string input_path;
+    std::string overlay_dir;
     std::string base_assets_path;
     std::string destination;
 };
