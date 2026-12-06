@@ -101,4 +101,6 @@ struct Spec
 
 bool Convert(const Spec& spec);
 
+bool PackXTA(const std::string& destination, const std::string& source);
+
 } // namespace XTConvert

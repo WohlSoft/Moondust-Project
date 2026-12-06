@@ -1,6 +1,6 @@
 /*
  * XTConvert - a tool to package asset packs and episodes for TheXTech game engine.
- * Copyright (c) 2024 ds-sloth
+ * Copyright (c) 2024-2026 ds-sloth
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,7 +33,7 @@ int main(int argc, char** argv)
     {
         // Define the command line object.
         TCLAP::CmdLine  cmd(V_FILE_DESC "\n"
-                            "Copyright (c) 2024 ds-sloth\n"
+                            "Copyright (c) 2024-2026 ds-sloth\n"
                             "This program is distributed under the GNU GPLv3+ license\n", ' ', V_FILE_VERSION V_FILE_RELEASE);
 
         TCLAP::UnlabeledValueArg<std::string> inputPath("input-path",

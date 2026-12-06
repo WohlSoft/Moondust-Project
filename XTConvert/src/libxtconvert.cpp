@@ -1,6 +1,6 @@
 /*
  * XTConvert - a tool to package asset packs and episodes for TheXTech game engine.
- * Copyright (c) 2024 ds-sloth
+ * Copyright (c) 2024-2026 ds-sloth
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -2776,7 +2776,7 @@ public:
         return true;
     }
 
-    bool create_archive(const QString& dest_path, bool type_is_iso)
+    bool create_archive(const QString& dest_path, const QString& source_path, bool type_is_iso)
     {
         struct archive* package = nullptr;
         struct archive_entry* entry = nullptr;
@@ -2804,12 +2804,13 @@ public:
             goto cleanup;
 
         {
-            m_temp_dir.setPath(m_temp_dir_owner.path());
-            m_temp_dir.setFilter(QDir::NoDotAndDotDot | QDir::Files);
+            QDir source_dir;
+            source_dir.setPath(source_path);
+            source_dir.setFilter(QDir::NoDotAndDotDot | QDir::Files);
 
             // check count of files
             size_t file_count = 0;
-            QDirIterator count_it(m_temp_dir, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
+            QDirIterator count_it(source_dir, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
             while(count_it.hasNext())
             {
                 file_count++;
@@ -2818,14 +2819,14 @@ public:
 
             // iterate over all directories
             size_t files_done = 0;
-            QDirIterator it(m_temp_dir, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
+            QDirIterator it(source_dir, QDirIterator::Subdirectories | QDirIterator::FollowSymlinks);
 
             while(it.hasNext())
             {
                 files_done++;
 
                 QString abs_path = it.next();
-                QString rel_path = m_temp_dir.relativeFilePath(abs_path);
+                QString rel_path = source_dir.relativeFilePath(abs_path);
 
                 if(progress(STAGE_PACK, files_done, file_count, abs_path) < 0)
                 {
@@ -2878,9 +2879,9 @@ cleanup:
         return success;
     }
 
-    bool create_package_iso_lz4()
+    bool create_package_iso_lz4(const QString& destination, const QString& temp_dir_path)
     {
-        if(m_spec.destination.empty())
+        if(destination.isEmpty())
             return false;
 
         QTemporaryFile temp_iso;
@@ -2893,7 +2894,7 @@ cleanup:
         if(iso_path.isEmpty())
             return false;
 
-        bool success = create_archive(iso_path, true);
+        bool success = create_archive(iso_path, temp_dir_path, true);
 
         if(success)
         {
@@ -2904,7 +2905,7 @@ cleanup:
             }
 
             FILE* inf = fopen(iso_path.toUtf8().data(), "rb");
-            FILE* outf = fopen(m_spec.destination.c_str(), "wb");
+            FILE* outf = fopen(destination.toUtf8().data(), "wb");
 
             success = LZ4Pack::compress(outf, inf, 4096, m_spec.target_platform == TargetPlatform::TPL);
 
@@ -2944,10 +2945,10 @@ cleanup:
             if(m_spec.target_platform == TargetPlatform::T3X)
                 return create_package_romfs3ds();
             else
-                return create_archive(QString::fromStdString(m_spec.destination), false);
+                return create_archive(QString::fromStdString(m_spec.destination), m_temp_dir_owner.path(), false);
         }
         else
-            return create_package_iso_lz4();
+            return create_package_iso_lz4(QString::fromStdString(m_spec.destination), m_temp_dir_owner.path());
     }
 
     bool process()
@@ -3107,6 +3108,25 @@ bool Convert(const Spec& spec)
         c.m_spec.progress_callback = progress_callback_default;
 
     if(!c.process())
+    {
+        c.m_spec.log_file_callback(c.m_spec.callback_userdata, LogCategory::ErrorMessage, c.m_error.toStdString());
+        return false;
+    }
+
+    return true;
+}
+
+bool PackXTA(const std::string& destination, const std::string& source)
+{
+    Converter c;
+
+    if(!c.m_spec.log_file_callback)
+        c.m_spec.log_file_callback = log_file_callback_default;
+
+    if(!c.m_spec.progress_callback)
+        c.m_spec.progress_callback = progress_callback_default;
+
+    if(!c.create_package_iso_lz4(QString::fromStdString(destination), QString::fromStdString(source)))
     {
         c.m_spec.log_file_callback(c.m_spec.callback_userdata, LogCategory::ErrorMessage, c.m_error.toStdString());
         return false;
