@@ -2321,10 +2321,7 @@ public:
         if(m_source_hash)
             meta.setValue("source-hash", m_source_hash);
 
-        meta.endGroup();
-
-        // properties
-        meta.beginGroup("properties");
+        // episode properties (were previously stored in separate section)
 
         if(meta.value("title", "").toString().isEmpty())
             meta.setValue("title", m_episode_info.title);
