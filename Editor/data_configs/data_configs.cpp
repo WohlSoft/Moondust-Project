@@ -429,7 +429,7 @@ bool DataConfig::loadFullConfig()
         return false;
     }
     {
-        mainSet.read("application-path", preSetup_customAppPath, AppPathManager::dataDir());
+        mainSet.read("application-path", preSetup_customAppPath, "");
         preSetup_customAppPath.replace('\\', '/');
         preSetup_lookAppDir = mainSet.value("application-dir", false).toBool();
 
@@ -541,7 +541,15 @@ bool DataConfig::loadFullConfig()
 
     // ================ Apply pre-Setup ================
     QString appPath = arg_config_app_dir.isEmpty() ? AppPathManager::dataDir() : arg_config_app_dir;
-    data_dir = (preSetup_lookAppDir ? preSetup_customAppPath + "/" : config_dir + "data/");
+
+    // no custom app path specified, use defaults (either app-relative or config-relative)
+    if(preSetup_customAppPath.isEmpty())
+        data_dir = (preSetup_lookAppDir ? appPath : config_dir + "data");
+    // new: also allow config-relative custom paths
+    else
+        data_dir = (preSetup_lookAppDir ? preSetup_customAppPath : config_dir + preSetup_customAppPath);
+
+    data_dir += "/";
 
     if(QDir(appPath + "/" + data_dir).exists()) //Check as relative
         data_dir = appPath + "/" + data_dir;
