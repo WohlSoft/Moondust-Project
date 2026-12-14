@@ -230,3 +230,43 @@ install(TARGETS xtconvert_cli
     COMPONENT "MoondustXTConvert"
     RUNTIME DESTINATION "${PGE_INSTALL_DIRECTORY}"
 )
+
+# XTMakeRepo cli
+project(xtmakerepo CXX)
+
+include(../_Libs/IniProcessor/IniProcessor.cmake)
+
+if(QT_IMPORT_PLUGINS_MODULE)
+    set(QT_PLUGINS_CPP "${CMAKE_BINARY_DIR}/pge_xtconvert_plugins.cpp")
+    file(WRITE
+            "${QT_PLUGINS_CPP}"
+            "${QT_IMPORT_PLUGINS_MODULE}")
+endif()
+
+add_executable(xtmakerepo EXCLUDE_FROM_ALL
+    src/xtmakerepo.cpp src/xtmakerepo.h
+    src/xtmakerepo_cli.cpp
+    ${INIPROCESSOR_SRCS}
+    ${UTF8MAIN_SRCS}
+    ${QT_PLUGINS_CPP}
+)
+pge_set_nopie(xtmakerepo)
+
+set_target_properties(xtmakerepo PROPERTIES OUTPUT_NAME "xtmakerepo")
+if(WIN32)
+    set_target_properties(xtmakerepo PROPERTIES WIN32_EXECUTABLE OFF)
+    if(MSVC)
+        target_compile_definitions(xtmakerepo PRIVATE -DWIN32_CONSOLE)
+    endif()
+endif()
+
+target_link_libraries(xtmakerepo PRIVATE libxtconvert PGE_XTConvert_QtLibs PGE_libmbediso ${PGE_XTCONVERT_LINK_LIBS})
+
+if(${CMAKE_BUILD_TYPE_LOWER} STREQUAL "debug")
+    target_compile_definitions(xtmakerepo PRIVATE -DDEBUG_BUILD)
+endif()
+
+install(TARGETS xtmakerepo
+    COMPONENT "MoondustXTMakeRepo"
+    RUNTIME DESTINATION "${PGE_INSTALL_DIRECTORY}"
+)
