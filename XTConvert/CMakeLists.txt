@@ -267,6 +267,7 @@ if(${CMAKE_BUILD_TYPE_LOWER} STREQUAL "debug")
 endif()
 
 install(TARGETS xtmakerepo
+    OPTIONAL
     COMPONENT "MoondustXTMakeRepo"
     RUNTIME DESTINATION "${PGE_INSTALL_DIRECTORY}"
 )
