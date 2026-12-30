@@ -1682,8 +1682,14 @@ public:
         // Id Music File (OPL2 raw) / Imago Orpheus (Tracker music)
         ".imf", ".wlf",
         // GAME EMU (Chiptunes), SPC is skipped as it gets converted into tracker format
-        /*".spc", */".ay", ".gbs", ".gym", ".hes", ".kss", ".nsf",
-        ".nsfe", ".sap", ".vgm", ".vgz",
+        /*".spc", */".ay", ".gym", ".sap", ".vgm", ".vgz",
+    };
+
+    // Synthesized music that does not require powerful CPU (runs on 3DS)
+    const QStringList light_synthesized_music =
+    {
+        // GAME EMU (Chiptunes), light formats only
+        ".gbs", ".hes", ".kss", ".nsf", ".nsfe",
         // PXTONE
         ".pttune", ".ptcop",
     };
@@ -1731,7 +1737,7 @@ public:
         sync_cur_dir(in_path);
 
         bool is_synthesized_music = fEndsWith(synthesized_music, filename);
-        bool is_non_tracker_music = fEndsWith(non_tracker_music, filename) || is_synthesized_music;
+        bool is_non_tracker_music = fEndsWith(non_tracker_music, filename) || is_synthesized_music || fEndsWith(light_synthesized_music, filename);
         bool is_tracker_music = fEndsWith(tracker_music, filename);
 
         bool is_midi_bank = fEndsWith({".wopl", ".wopn", ".sf2", ".sf3"}, filename);
