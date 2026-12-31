@@ -228,7 +228,7 @@ endif()
 
 install(TARGETS xtconvert_cli
     COMPONENT "MoondustXTConvert"
-    RUNTIME DESTINATION "${PGE_INSTALL_DIRECTORY}"
+    RUNTIME DESTINATION "${PGE_INSTALL_BIN}"
 )
 
 # XTMakeRepo cli
@@ -269,5 +269,5 @@ endif()
 install(TARGETS xtmakerepo
     OPTIONAL
     COMPONENT "MoondustXTMakeRepo"
-    RUNTIME DESTINATION "${PGE_INSTALL_DIRECTORY}"
+    RUNTIME DESTINATION "${PGE_INSTALL_BIN}"
 )
