@@ -108,6 +108,12 @@ if(PGE_ENABLE_QT AND NOT ANDROID AND NOT EMSCRIPTEN)
     option(PGE_BUILD_MAINTAINER "Build the Maintainer utility component (Qt5 required)" ON)
     option(PGE_BUILD_TRANSLATOR "Build the Translator utility component (Qt5 required)" ON)
     option(PGE_BUILD_XTCONVERT "Build the XTConvert utility component" ON)
+    option(PGE_BUILD_XTMAKEREPO "Build the XTMakeRepo utility component [!EXPERIMENTAL!] (XTConvert is required!)" OFF)
+
+    if(PGE_BUILD_XTMAKEREPO AND NOT PGE_BUILD_XTCONVERT)
+        message(FATAL_ERROR "To build XTMakeRepo the XTConvert is required.
+Please enable it via -DPGE_BUILD_XTCONVERT=ON and retry the configure.")
+    endif()
 
     if(PGE_BUILD_XTCONVERT)
         set(AUDIOCODECS_ENABLE_ENCODERS ON)

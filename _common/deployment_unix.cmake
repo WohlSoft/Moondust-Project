@@ -117,6 +117,11 @@ if(NOT EMSCRIPTEN)
     set(CPACK_DEBIAN_MOONDUSTXTCONVERT_PACKAGE_SECTION utils)
     set(CPACK_DEBIAN_MOONDUSTXTCONVERT_DESCRIPTION "A packager utility to produce packages of game packs and episodes for TheXTech engine targeting on special platform targets.")
 
+    set(CPACK_DEBIAN_MOONDUSXTMAKEREPO_PACKAGE_NAME "moondust-tool-xtmakerepo")
+    set(CPACK_DEBIAN_MOONDUSXTMAKEREPO_PACKAGE_DEPENDS "moondust-libs (= ${PGE_TOOLCHAIN_DEB_VERSION})")
+    set(CPACK_DEBIAN_MOONDUSXTMAKEREPO_PACKAGE_SECTION utils)
+    set(CPACK_DEBIAN_MOONDUSXTMAKEREPO_DESCRIPTION "A tool to build a repository index for packages produced by the XTConvert tool.")
+
     set(CPACK_DEBIAN_MOONDUSTTRANSLATOR_PACKAGE_NAME "moondust-translator")
     set(CPACK_DEBIAN_MOONDUSTTRANSLATOR_PACKAGE_DEPENDS "moondust-libs (= ${PGE_TOOLCHAIN_DEB_VERSION});moondust-common (= ${PGE_TOOLCHAIN_DEB_VERSION})")
     set(CPACK_DEBIAN_MOONDUSTTRANSLATOR_PACKAGE_SECTION localization)
