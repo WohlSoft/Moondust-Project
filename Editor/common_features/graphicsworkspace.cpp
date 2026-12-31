@@ -107,9 +107,7 @@ GraphicsWorkspace::GraphicsWorkspace(QWidget *parent) :
     this->setAttribute(Qt::WA_AcceptTouchEvents, true);
 #endif
     this->grabGesture(Qt::PanGesture);
-#ifndef __APPLE__
     this->grabGesture(Qt::PinchGesture);
-#endif
 
     movement = MOVE_IDLE;
 
@@ -149,30 +147,45 @@ qreal GraphicsWorkspace::zoom()
 
 void GraphicsWorkspace::setZoom(qreal zoom)
 {
-    if(zoom >= scaleMax || zoom <= scaleMin) return;
-    scale(1.0 / zoomValue, 1.0 / zoomValue);
+    if(zoom >= scaleMax || zoom <= scaleMin)
+        return;
+
+    QTransform matrix;
+
     zoomValue = zoom;
-    scale(zoom, zoom);
+    matrix.scale(zoomValue, zoomValue);
+    setTransform(matrix);
+
     emit zoomValueChanged(qRound(zoomValue * 100));
     emit zoomValueChanged(QString::number(qRound(zoomValue * 100)));
 }
 
 void GraphicsWorkspace::zoomIn()
 {
-    if(zoomValue * scaleFactor >= scaleMax) return;
+    if(zoomValue * scaleFactor >= scaleMax)
+        return;
+
+    QTransform matrix;
 
     zoomValue *= scaleFactor;
-    scale(scaleFactor, scaleFactor);
+    matrix.scale(zoomValue, zoomValue);
+    setTransform(matrix);
+
     emit zoomValueChanged(qRound(zoomValue * 100));
     emit zoomValueChanged(QString::number(qRound(zoomValue * 100)));
 }
 
 void GraphicsWorkspace::zoomOut()
 {
-    if(zoomValue * scaleFactor <= scaleMin) return;
+    if(zoomValue * scaleFactor <= scaleMin)
+        return;
+
+    QTransform matrix;
 
     zoomValue *= 1.0 / scaleFactor;
-    scale(1.0 / scaleFactor, 1.0 / scaleFactor);
+    matrix.scale(zoomValue, zoomValue);
+    setTransform(matrix);
+
     emit zoomValueChanged(qRound(zoomValue * 100));
     emit zoomValueChanged(QString::number(qRound(zoomValue * 100)));
 }
@@ -495,20 +508,34 @@ void GraphicsWorkspace::gesturePan(QPanGesture *gesture)
 void GraphicsWorkspace::gesturePinch(QPinchGesture *gesture)
 {
     QPinchGesture::ChangeFlags changeFlags = gesture->changeFlags();
+    QTransform matrix;
+    bool doScale = false;
+    qreal newZoom;
 
     if(changeFlags & QPinchGesture::ScaleFactorChanged)
     {
         scaleGestureFactor = gesture->totalScaleFactor();
+#ifdef DEBUG_BUILD
         qDebug() << "gesturePinch(): zoom by" << gesture->scaleFactor() << "->" << scaleGestureFactor;
+#endif
+        doScale = true;
     }
+
+    newZoom = zoomValue * scaleGestureFactor;
 
     if(gesture->state() == Qt::GestureFinished)
     {
-        zoomValue *= gesture->scaleFactor();
-        scale(scaleGestureFactor, scaleGestureFactor);
-        emit zoomValueChanged(qRound(zoomValue * 100));
-        emit zoomValueChanged(QString::number(qRound(zoomValue * 100)));
+        doScale = true;
+        zoomValue = newZoom;
         scaleGestureFactor = 1.0;
+        emit zoomValueChanged(qRound(newZoom * 100));
+        emit zoomValueChanged(QString::number(qRound(newZoom * 100)));
+    }
+
+    if(doScale)
+    {
+        matrix.scale(newZoom, newZoom);
+        setTransform(matrix);
     }
 }
 
